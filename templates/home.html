@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">Available Book Catalogs</h1>
+        <p class="text-muted">Browse items added by community members below.</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary fw-semibold">{{ book.title }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">By {{ book.author }}</h6>
+                    <p class="card-text mt-3 text-secondary">{{ book.description|default:"No description provided." }}</p>
+                </div>
+                
+                <div class="card-footer bg-transparent border-top-0">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fs-5 fw-bold text-success">${{ book.price }}</span>
+                        <small class="text-muted">By: <strong>{{ book.added_by.username }}</strong></small>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'add_to_cart' book.id %}" method="post" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm w-25" required>
+                            <button type="submit" class="btn btn-sm btn-primary w-75">🛒 Add to Cart</button>
+                        </form>
+                    {% else %}
+                        <small class="text-muted d-block text-center"><a href="{% url 'login' %}">Log in</a> to buy</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center p-5" role="alert">
+                <h3>No books found!</h3>
+                <p class="mb-3 text-muted">Be the first to update the catalog list manually.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_book' %}" class="btn btn-primary">Add Book Now</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">Login to Add Book</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
